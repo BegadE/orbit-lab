@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explore circular, elliptical, parabolic and hyperbolic two-body orbits, effective potential and energy conservation.">
+  <title>Two-body orbits · Classical Mechanics Lab</title>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="two-body.css">
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="math.js"></script>
+  <script defer src="two-body-physics.js"></script>
+  <script defer src="two-body-app.js"></script>
+</head>
+<body>
+<div class="shell two-body-shell">
+  <header class="masthead">
+    <div><div class="eyebrow"><span class="orbit-mark" aria-hidden="true">◎</span> CLASSICAL MECHANICS / INTERACTIVE LAB</div><h1>One force. <em>Four orbits.</em></h1><p>Explore the two-body problem through motion and energy.</p></div>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false"><span id="theme-icon" aria-hidden="true">☾</span></button>
+  </header>
+  <nav class="lab-tabs" aria-label="Simulation models"><a href="two-body.html" aria-current="page">Two-body system</a><a href="index.html">Binary-star system</a><a class="project-overview" href="https://begade.github.io/rocky/projects/orbit-lab/">← About this project</a></nav>
+  <main class="layout">
+    <aside class="controls" aria-label="Two-body initial conditions">
+      <div class="section-label">01 / INITIAL CONDITIONS</div>
+      <label class="field">Start with an orbit<select id="two-preset"><option value="circular">Circular · minimum energy</option><option value="elliptical" selected>Elliptical · bound</option><option value="parabolic">Parabolic · escape threshold</option><option value="hyperbolic">Hyperbolic · unbound</option><option value="custom">Custom initial conditions</option></select></label>
+      <div class="slider-field"><div class="field-top"><label for="two-fraction">Body 2 mass fraction</label><input id="two-fraction-number" type="number" min="0.001" max="0.5" step="any" aria-label="Body 2 mass fraction value"></div><input id="two-fraction" type="range" min="0.001" max="0.5" step="0.001" aria-label="Body 2 mass fraction"><div class="field-hint">Total mass stays fixed. Changes the motion about the centre of mass.</div></div>
+      <div class="slider-field"><div class="field-top"><label for="two-radius">Initial separation</label><input id="two-radius-number" type="number" min="0.25" max="8" step="any" aria-label="Initial separation value"></div><input id="two-radius" type="range" min="0.25" max="8" step="0.01" aria-label="Initial separation"></div>
+      <div class="slider-field"><div class="field-top"><label for="two-tangential">Tangential speed <span class="math math-inline" data-tex="/v_c"></span></label><input id="two-tangential-number" type="number" min="0.2" max="2" step="any" aria-label="Tangential speed multiplier value"></div><input id="two-tangential" type="range" min="0.2" max="2" step="any" aria-label="Tangential speed multiplier"></div>
+      <div class="slider-field"><div class="field-top"><label for="two-radial">Radial speed <span class="math math-inline" data-tex="/v_c"></span></label><input id="two-radial-number" type="number" min="-2.5" max="2.5" step="any" aria-label="Radial speed multiplier value"></div><input id="two-radial" type="range" min="-2.5" max="2.5" step="any" aria-label="Radial speed multiplier"><div class="field-hint">Negative is inward; positive is outward. <span class="math math-inline" data-tex="v_c=\sqrt{G(m_1+m_2)/r_0}"></span>.</div></div>
+      <div class="slider-field"><div class="field-top"><label for="two-phase">Initial angle</label><output id="two-phase-label" for="two-phase"></output></div><input id="two-phase" type="range" min="0" max="360" step="any" aria-label="Initial angle"></div>
+      <p class="restart-note">Changing an initial condition starts a new run.</p>
+      <div class="section-label playback-heading">02 / PLAYBACK</div>
+      <div class="play-buttons"><button id="two-play" class="primary">Pause</button><button id="two-reset">Reset</button></div>
+      <button id="two-trace" class="trace-button">Trace one orbit <span aria-hidden="true">↗</span></button>
+      <div class="slider-field playback-speed"><div class="field-top"><label for="two-playback">Playback speed</label><output id="two-playback-label"></output></div><input id="two-playback" type="range" min="-2" max="0" step="any" value="-0.8239087409443188" aria-label="Two-body playback speed"></div>
+      <p class="preset-note">Units: <span class="math math-inline" data-tex="G(m_1+m_2)=1"></span>. Time uses <span class="math math-inline" data-tex="T_{\rm ref}=2\pi"></span>, the circular period at separation 1. Open orbits have no orbital period.</p>
+    </aside>
+    <section class="workspace" aria-label="Two-body simulation views">
+      <div class="workspace-top"><div class="experiment-title"><span class="live-dot"></span><span id="two-orbit-label">Elliptical · bound</span></div><div class="time-label"><span id="two-run-state">Running</span><strong id="two-clock">0.00</strong><span>reference periods</span></div></div>
+      <div class="plots">
+        <section class="plot-panel"><div class="panel-heading"><div><span class="panel-number">A</span><h2>Two-body trajectory</h2></div><select id="two-frame" aria-label="Two-body reference frame"><option value="barycentric">Centre of mass · both bodies</option><option value="relative">Relative · body 1 at origin</option></select></div><div class="canvas-wrap"><canvas id="two-trajectory" role="img" aria-label="Numerically integrated two-body orbit"></canvas></div><div class="plot-footer"><label><input id="two-reference" type="checkbox" checked> Conic reference</label><span>Symbols enlarged · + COM</span><button id="two-save-orbit" class="plot-save" type="button">Save image · PNG ↓</button></div></section>
+        <section class="plot-panel"><div class="panel-heading"><div><span class="panel-number">B</span><h2>Potential &amp; turning points</h2></div><span class="frame-label">PER UNIT REDUCED MASS</span></div><div class="canvas-wrap"><canvas id="two-potential" role="img" aria-label="Effective and gravitational potential versus separation with moving particle markers and a constant total energy line"></canvas></div><div class="plot-footer potential-legend"><span><i class="legend-stroke effective"></i> Effective</span><span><i class="legend-stroke gravity"></i> Gravitational</span><span><i class="legend-stroke total"></i> Total energy</span><button id="two-save-potential" class="plot-save" type="button">Save image · PNG ↓</button></div></section>
+      </div>
+      <div id="two-explanation" class="topology" aria-live="polite"></div>
+      <section class="diagnostic-panel two-energy-panel">
+        <div class="diagnostic-heading"><div><div class="section-label">03 / ENERGY EXCHANGE</div><h2>Kinetic &amp; potential energy <span>Conserved total energy</span></h2></div><button id="two-export">Export run · CSV ↓</button></div>
+        <div class="metrics two-metrics">
+          <div><span>Separation <span class="math math-inline" data-tex="r"></span></span><strong id="two-r">—</strong></div>
+          <div><span>Eccentricity <span class="math math-inline" data-tex="e"></span> · initial</span><strong id="two-e">—</strong></div>
+          <div><span>Total energy <span class="math math-inline" data-tex="\varepsilon"></span></span><strong id="two-E">—</strong></div>
+          <div><span>Max <span class="math math-inline" data-tex="|\Delta\varepsilon|"></span> · all steps</span><strong id="two-error">—</strong></div>
+        </div>
+        <div class="two-live-energies"><span class="energy-chip kinetic-chip">Kinetic <b id="two-K">—</b></span><span class="energy-chip gravity-chip">Potential <b id="two-U">—</b></span><span class="energy-chip">Angular momentum <b id="two-h">—</b></span></div>
+        <div class="two-history-wrap"><canvas id="two-history" role="img" aria-label="Kinetic and gravitational potential energies exchange while total energy stays constant"></canvas></div>
+        <div class="diagnostic-caption"><span>All energies are per unit reduced mass; the zero of potential is at infinity.</span><span id="two-steps"></span></div>
+      </section>
+      <div id="two-status" class="status" role="status"></div>
+      <div class="interpretation"><strong>Follow the blue marker.</strong> Its horizontal position is the bodies’ separation. The gap up to the total-energy line is radial kinetic energy. Shading marks allowed separations. The coral marker follows the gravitational potential; the effective potential also includes angular kinetic energy.</div>
+    </section>
+  </main>
+  <details class="method"><summary>Equations, orbit types &amp; numerical method <span aria-hidden="true">+</span></summary><div class="method-grid">
+    <section><h3>Two bodies, one relative orbit</h3><p>Write <span class="math math-inline" data-tex="\mathbf r=\mathbf r_2-\mathbf r_1"></span>, <span class="math math-inline" data-tex="M=m_1+m_2"></span> and reduced mass <span class="math math-inline" data-tex="m_{\rm red}=m_1m_2/M"></span>. In the centre-of-mass rest frame:</p><div class="equation">
+      <div class="math" data-display data-tex="L_{\rm rel}=\tfrac12m_{\rm red}(\dot r^2+r^2\dot\theta^2)+\frac{Gm_1m_2}{r}"></div>
+      <div class="math" data-display data-tex="\ddot{\mathbf r}=-\frac{GM}{r^3}\mathbf r"></div>
+      <div class="math" data-display data-tex="\mathbf r_1=-\beta\mathbf r,\quad\mathbf r_2=(1-\beta)\mathbf r"></div>
+      <div class="math" data-display data-tex="\beta=m_2/M,\quad\ell=r^2\dot\theta"></div>
+    </div><p>The Cartesian state <span class="math math-inline" data-tex="(x,y,v_x,v_y)"></span> is integrated with adaptive Dormand–Prince Runge–Kutta 5(4), with relative tolerance <span class="math math-inline" data-tex="2\times10^{-12}"></span> and absolute tolerance <span class="math math-inline" data-tex="2\times10^{-14}"></span>. The dashed reference is the analytic conic; the coloured trail is numerical. Both masses are included exactly through the relative equation.</p></section>
+    <section><h3>The effective-potential picture</h3><div class="equation">
+      <div class="math" data-display data-tex="u(r)=-\frac{GM}{r}"></div>
+      <div class="math" data-display data-tex="u_{\rm eff}(r)=-\frac{GM}{r}+\frac{\ell^2}{2r^2}"></div>
+      <div class="math" data-display data-tex="\varepsilon=\tfrac12\dot r^2+u_{\rm eff}=k+u"></div>
+      <div class="math" data-display data-tex="e^2=1+\frac{2\varepsilon\ell^2}{(GM)^2}"></div>
+      <div class="math" data-display data-tex="r(\nu)=\frac{\ell^2/(GM)}{1+e\cos\nu}"></div>
+    </div><p>Circular: <span class="math math-inline" data-tex="e=0,\ \varepsilon=u_{\rm eff,min}"></span>. Elliptical: <span class="math math-inline" data-tex="0<e<1,\ \varepsilon<0"></span>. Parabolic: <span class="math math-inline" data-tex="e=1,\ \varepsilon=0"></span>. Hyperbolic: <span class="math math-inline" data-tex="e>1,\ \varepsilon>0"></span>. Turning points satisfy <span class="math math-inline" data-tex="\varepsilon=u_{\rm eff}"></span>.</p><p>The potential curves remain fixed during a run. Their values at the moving particle change as its separation changes. Total energy and angular momentum remain conserved; their numerical errors are tracked over every accepted step. This is the central-force construction in the supplied notes, §§4.2–4.3.</p></section>
+  </div></details>
+  <footer class="page-footer"><span>Newtonian point masses · no external forces · planar relative motion</span><span>CLASSICAL MECHANICS LAB</span></footer>
+</div>
+</body></html>

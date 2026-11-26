@@ -1,0 +1,19 @@
+.two-body-shell .controls .field-top label{max-width:155px}
+.two-body-shell .controls input[type=number]{width:84px;font-size:11px}
+.two-body-shell .field-top{gap:7px}
+.two-body-shell .field-hint .katex{font-size:1.05em}
+.two-body-shell .plot-save{margin-left:auto;font-size:9px;padding:6px 9px;white-space:nowrap}
+.two-body-shell .potential-legend{justify-content:flex-start;gap:10px}
+.potential-legend>span{display:flex;align-items:center;gap:5px}
+.legend-stroke{display:inline-block;width:13px;height:0;border-top:2px solid var(--accent)}
+.legend-stroke.gravity{border-color:var(--coral)}
+.legend-stroke.total{border-color:var(--plot-text);border-top-style:dashed}
+.two-energy-panel .two-metrics>div:nth-child(3) strong{color:var(--accent)}
+.two-live-energies{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}
+.energy-chip{font-size:10px;color:var(--muted);padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:var(--plot)}
+.energy-chip b{font-weight:600;color:var(--ink);margin-left:5px;font-variant-numeric:tabular-nums}
+.kinetic-chip:before,.gravity-chip:before{content:"";display:inline-block;height:6px;width:6px;margin-right:6px;border-radius:50%;background:var(--accent)}
+.gravity-chip:before{background:var(--coral)}
+.two-history-wrap{height:220px;margin:12px 0 7px}
+@media(max-width:1150px){.two-body-shell .panel-heading .frame-label{font-size:7px;letter-spacing:.6px}.two-body-shell .panel-heading select{font-size:9px}.two-body-shell .controls{padding:16px}}
+@media(max-width:580px){.lab-tabs{margin-top:-6px;margin-bottom:20px}.lab-tabs a{padding:9px 12px;font-size:11px}.two-body-shell .controls .field-top label{max-width:none}.two-body-shell .controls .field-top{align-items:flex-start}.two-body-shell .controls input[type=number]{width:80px}.two-body-shell .panel-heading select{max-width:100%;font-size:9px}.two-body-shell .controls>.field{grid-column:1/-1}.two-live-energies{gap:6px}.energy-chip{font-size:9px;padding:6px}.two-history-wrap{height:210px}.two-body-shell .experiment-title{font-size:11px}.two-body-shell .time-label{font-size:9px}.two-body-shell .plot-footer{gap:8px}}

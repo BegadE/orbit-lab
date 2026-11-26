@@ -1,0 +1,14 @@
+{
+  "name": "orbit-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive Newtonian two-body and restricted three-body orbital mechanics lab.",
+  "scripts": {
+    "test": "node tests/physics.test.cjs && node tests/two-body.test.cjs",
+    "test:browser": "node tests/browser.test.cjs && node tests/two-body.browser.test.cjs",
+    "serve": "python3 -m http.server 8765 --bind 127.0.0.1"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}
