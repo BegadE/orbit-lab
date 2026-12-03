@@ -13,7 +13,7 @@ let chromium;
     await page.goto(pathToFileURL(path.resolve(__dirname, '../two-body.html')).href);
     await page.waitForFunction(() => window.twoBodyLab);
     await page.evaluate(() => document.fonts.ready);
-    assert.equal(await page.locator('.lab-tabs [aria-current=page]').textContent(), 'Two-body system');
+    assert.equal(await page.locator('.lab-tabs [aria-current=page]').textContent(), 'Single-star system');
     assert.equal(await page.locator('[data-tex] .katex').count(), await page.locator('[data-tex]').count());
     assert.equal(await page.locator('.katex-error').count(), 0);
     for (const [key, e, E] of [['circular', 0, -.5], ['elliptical', .5, -.25], ['parabolic', 1, 0], ['hyperbolic', 1.5, .25]]) {
@@ -76,7 +76,7 @@ let chromium;
     await page.locator('#preset').selectOption('kepler'); assert.equal(await page.locator('#playback-label').textContent(), '0.30 periods/s');
     await page.locator('#preset').selectOption('gamma'); assert.equal(await page.locator('#playback-label').textContent(), '0.05 periods/s');
     assert.ok(await page.locator('#save-trajectory').isVisible());
-    await page.locator('.lab-tabs a', { hasText: 'Two-body system' }).click(); await page.waitForFunction(() => window.twoBodyLab);
+    await page.locator('.lab-tabs a', { hasText: 'Single-star system' }).click(); await page.waitForFunction(() => window.twoBodyLab);
     assert.deepEqual(errors, []);
     console.log('Offline navigation, frames, PNG/CSV, theme, custom controls, and 320–1440px layouts passed.');
   } finally { await browser.close(); }
