@@ -116,6 +116,9 @@ canvas{display:block;width:100%;height:100%}
 .swatch.allowed{background:var(--allowed)}
 .swatch.forbidden{background:var(--forbidden)}
 .line-swatch{height:1px;width:12px;background:var(--plot-lagrange);display:inline-block}
+.cross-swatch{position:relative;display:inline-block;width:10px;height:10px}
+.cross-swatch::before,.cross-swatch::after{content:"";position:absolute;left:0;top:4.5px;width:10px;height:1px;background:var(--plot-lagrange);transform:rotate(45deg)}
+.cross-swatch::after{transform:rotate(-45deg)}
 .topology{font-size:11px;line-height:1.6;color:var(--strong-muted);margin:13px 0 20px;padding-left:12px;border-left:2px solid var(--accent)}
 .diagnostic-panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:19px 20px 13px}
 .diagnostic-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}

@@ -297,7 +297,6 @@
     if (cm[0] > view.left && cm[0] < view.right && cm[1] > view.top && cm[1] < view.bottom) {
       ctx.strokeStyle = colors.guide; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cm[0] - 4, cm[1]); ctx.lineTo(cm[0] + 4, cm[1]); ctx.moveTo(cm[0], cm[1] - 4); ctx.lineTo(cm[0], cm[1] + 4); ctx.stroke();
     }
-    $('trajectory-scale').textContent = 'Symbols enlarged · + stellar COM';
   }
 
   function buildHill(w, h) {
