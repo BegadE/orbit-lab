@@ -82,8 +82,8 @@ The numerical checks compare with the analytic circular solution, the elliptic K
 - **S-type:** the initial radius is measured from star A. The reference circular speed is sqrt((1−μ)/ρ).
 - **Initial speed:** multiplies the prograde, inertial tangential reference speed, before transformation into the binary-rotating frame. It does not change playback speed.
 - **Initial phase:** counterclockwise angle from the rotating +x axis. The planet begins on the side toward star B at S-type phase zero.
-- **Scenario tabs:** P-type offers five examples and S-type offers six. Choosing an example restores its initial conditions and playback speed. The original unequal-star examples use 0.2 periods/s, Kepler-16 uses 0.3, and γ Cephei uses 0.05. All seven new examples use stellar mass fraction 0.25, phase zero and playback 0.3 periods/s. Tab labels contain names rather than launch values.
-- **Custom initial conditions:** retains the current launch values and reveals the P/S launch selector. Editing any launch value also switches to Custom and starts a new trajectory, preserving play/pause state. Returning to P-type or S-type restores the last example selected in that group. Playback remains independently adjustable.
+- **Grouped scenario dropdown:** P-type offers five examples and S-type offers six. Choosing an example restores its initial conditions and playback speed. The original unequal-star examples use 0.2 periods/s, Kepler-16 uses 0.3, and γ Cephei uses 0.05. All seven new examples use stellar mass fraction 0.25, phase zero and playback 0.3 periods/s. Examples are nested under P-type and S-type headings; Custom initial conditions is a separate option. Labels contain names rather than launch values.
+- **Custom initial conditions:** retains the current launch values and reveals the P/S launch selector. Editing any launch value also switches to Custom and starts a new trajectory, preserving play/pause state. Selecting a named example restores its settings. Playback remains independently adjustable.
 - **Inertial view** rotates each historical point by its own time; **binary-rotating view** fixes the stars; **star-A rotating view** translates that same rotating frame to the host star. The Hill map always uses the binary-rotating frame.
 - **Trace 100 binary periods** adds 100 periods to the current run and pauses at completion. It runs in small chunks so the controls remain responsive. Reset cancels a trace.
 - **Save image · PNG:** beneath the trajectory plot, saves a picture of its current frame, theme, axes, stars, and trajectory at twice the displayed resolution. It pauses a running simulation or trace before capturing. The filename includes the example, frame, and elapsed binary periods.
@@ -107,7 +107,7 @@ Here, the radius is barycentric for P-type and measured from star A for S-type; 
 
 Both ejection launches meet the existing far-field ejection criterion. Both collision examples stop at the close-encounter cutoff, rather than at a physical stellar surface. The requested Resonance example reaches a close encounter near star B after approximately 16.5 binary periods in the default model; its name does not establish an exact resonance. The companion-orbit examples remain bounded over the checked 100-period interval, which does not prove permanent stability. The app preserves the supplied launch values rather than retuning them to force a named outcome.
 
-Run `npm run test:scenarios` for browser checks of all eleven launches, Custom transitions, keyboard navigation, encounter examples and responsive themes.
+Run `npm run test:scenarios` for browser checks of the grouped dropdown, all eleven launches, Custom transitions, keyboard focus, encounter examples and responsive themes.
 
 ## Equations and initialization
 

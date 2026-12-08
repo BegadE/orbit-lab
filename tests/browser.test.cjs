@@ -12,8 +12,7 @@ let chromium;
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     async function selectPreset(key) {
-      await page.locator(key === 'gamma' || key === 's' || key.startsWith('s_') ? '#group-s' : '#group-p').click();
-      await page.locator(`[data-preset="${key}"]`).click();
+      await page.locator('#preset').selectOption(key);
     }
 
     await page.goto(process.env.ORBITS_RESTRICTED_URL || 'http://127.0.0.1:8765/');

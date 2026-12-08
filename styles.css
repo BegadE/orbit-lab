@@ -297,13 +297,6 @@ h1{font-size:36px}
 
 .lab-tabs .project-overview{margin-left:auto;font-weight:400}
 
-/* Initial-condition families and their named examples. */
-.scenario-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:16px}
-.scenario-groups button{font-size:12px;padding:9px 6px;text-align:center;line-height:1.5}
-.scenario-groups button:last-child{grid-column:1/-1}
-.scenario-groups button[aria-selected=true]{background:var(--accent-soft);border-color:var(--selected-border);color:var(--accent);font-weight:650}
-.scenario-options{display:grid;gap:5px;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
-.scenario-options button{text-align:left;font-size:11px;line-height:1.5;padding:8px 10px}
-.scenario-options button[aria-selected=true]{border-color:var(--selected-border);background:var(--accent-soft);color:var(--accent)}
+/* Additional controls for a custom launch. */
 .custom-scenario-hint{font-size:11px;line-height:1.6;color:var(--muted);margin-top:14px}
-.custom-orbit-field[hidden],.scenario-options[hidden],.custom-scenario-hint[hidden]{display:none}
+.custom-orbit-field[hidden],.custom-scenario-hint[hidden]{display:none}
