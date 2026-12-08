@@ -10,6 +10,11 @@ let chromium;
     const context = await browser.newContext({ viewport: { width: 1440, height: 1120 }, reducedMotion: 'reduce', offline: true, acceptDownloads: true });
     const page = await context.newPage(), errors = [];
     page.on('pageerror', e => errors.push(e.message));
+    async function selectPreset(key) {
+      await page.locator(key === 'gamma' || key === 's' || key.startsWith('s_') ? '#group-s' : '#group-p').click();
+      await page.locator(`[data-preset="${key}"]`).click();
+    }
+
     await page.goto(pathToFileURL(path.resolve(__dirname, '../two-body.html')).href);
     await page.waitForFunction(() => window.twoBodyLab);
     await page.evaluate(() => document.fonts.ready);
@@ -73,8 +78,8 @@ let chromium;
     await page.locator('.lab-tabs a', { hasText: 'Binary-star system' }).click();
     await page.waitForFunction(() => window.orbitLab);
     assert.equal(await page.locator('.lab-tabs [aria-current=page]').textContent(), 'Binary-star system');
-    await page.locator('#preset').selectOption('kepler'); assert.equal(await page.locator('#playback-label').textContent(), '0.30 periods/s');
-    await page.locator('#preset').selectOption('gamma'); assert.equal(await page.locator('#playback-label').textContent(), '0.05 periods/s');
+    await selectPreset('kepler'); assert.equal(await page.locator('#playback-label').textContent(), '0.30 periods/s');
+    await selectPreset('gamma'); assert.equal(await page.locator('#playback-label').textContent(), '0.05 periods/s');
     assert.ok(await page.locator('#save-trajectory').isVisible());
     await page.locator('.lab-tabs a', { hasText: 'Single-star system' }).click(); await page.waitForFunction(() => window.twoBodyLab);
     assert.deepEqual(errors, []);

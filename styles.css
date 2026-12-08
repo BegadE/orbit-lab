@@ -296,3 +296,14 @@ h1{font-size:36px}
 @media(max-width:580px){.energy-panel{padding:17px 13px}.energy-content{margin-top:15px}.energy-heading>.math{font-size:11px}.energy-track{height:330px}.energy-band{left:110px;padding:5px 7px}.energy-axis-line{left:99px}.energy-level-rule{left:94px}.energy-level-label{width:86px;right:calc(100% - 86px)}.orbit-energy-marker{left:94px}.energy-axis-title{margin-left:93px}.energy-band-interval{font-size:11px}.energy-current-interval{font-size:11px}.energy-current-interval .katex{white-space:normal}.energy-scale-note{font-size:9px;margin-left:0}}
 
 .lab-tabs .project-overview{margin-left:auto;font-weight:400}
+
+/* Initial-condition families and their named examples. */
+.scenario-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:16px}
+.scenario-groups button{font-size:12px;padding:9px 6px;text-align:center;line-height:1.5}
+.scenario-groups button:last-child{grid-column:1/-1}
+.scenario-groups button[aria-selected=true]{background:var(--accent-soft);border-color:var(--selected-border);color:var(--accent);font-weight:650}
+.scenario-options{display:grid;gap:5px;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+.scenario-options button{text-align:left;font-size:11px;line-height:1.5;padding:8px 10px}
+.scenario-options button[aria-selected=true]{border-color:var(--selected-border);background:var(--accent-soft);color:var(--accent)}
+.custom-scenario-hint{font-size:11px;line-height:1.6;color:var(--muted);margin-top:14px}
+.custom-orbit-field[hidden],.scenario-options[hidden],.custom-scenario-hint[hidden]{display:none}

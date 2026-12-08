@@ -11,6 +11,11 @@ let chromium;
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
+    async function selectPreset(key) {
+      await page.locator(key === 'gamma' || key === 's' || key.startsWith('s_') ? '#group-s' : '#group-p').click();
+      await page.locator(`[data-preset="${key}"]`).click();
+    }
+
     await page.goto(process.env.ORBITS_RESTRICTED_URL || 'http://127.0.0.1:8765/');
     await page.waitForFunction(() => window.orbitLab?.simulation.t > 0);
     await page.getByRole('button', { name: 'Pause simulation', exact: true }).click();
@@ -50,7 +55,7 @@ let chromium;
 
     // Every open Hill-energy case must be reachable through ordinary controls.
     for (const [radius, speed, expected] of [[6, 1, 1], [3, 1, 2], [2.05, 1, 3], [2, 0.9, 4], [2, 0.5, 5]]) {
-      await page.locator('#preset').selectOption('p');
+      await selectPreset('p');
       await page.locator('#radius-number').fill(String(radius));
       await page.locator('#radius-number').press('Tab');
       await page.locator('#launch-number').fill(String(speed));
@@ -73,7 +78,7 @@ let chromium;
     assert.equal(await page.locator('.energy-band[data-case="3"]').count(), 0);
     assert.equal(await page.locator('.energy-level[data-levels="2,3"]').count(), 1);
     assert.match(await page.locator('#energy-degeneracy').textContent(), /zero width/);
-    await page.locator('#preset').selectOption('p');
+    await selectPreset('p');
     const thresholdSpeed = await page.evaluate(() => {
       const mu = orbitLab.config.mu, R = orbitLab.config.radius, C1 = CR3BP.equilibria(mu)[0].C;
       return (R - Math.sqrt(2 * CR3BP.potential(R, 0, mu) - C1)) * Math.sqrt(R);
@@ -83,7 +88,7 @@ let chromium;
     assert.equal(await page.locator('#hill-case-label').getAttribute('data-case'), 'threshold');
     assert.equal(await page.locator('.energy-band.is-active').count(), 0);
     assert.equal(await page.locator('.energy-level.is-threshold[data-levels="1"]').count(), 1);
-    await page.locator('#preset').selectOption('p');
+    await selectPreset('p');
     await page.locator('#radius-number').fill('2.05');
     await page.locator('#radius-number').press('Tab');
     await page.locator('.energy-panel').screenshot({ path: path.resolve(__dirname, '../preview-energy.png') });
@@ -113,11 +118,11 @@ let chromium;
     assert.equal(await page.locator('#frame').inputValue(), 'host');
     assert.equal(await page.locator('#radius-number').inputValue(), '0.15');
 
-    await page.locator('#preset').selectOption('gamma');
+    await selectPreset('gamma');
     assert.ok(await page.evaluate(() => Math.abs(orbitLab.simulation.C0 - 8.808523406509272) < 1e-10));
     await page.evaluate(() => orbitLab.advance(3));
     await page.screenshot({ path: path.resolve(__dirname, '../preview-s-type.png'), fullPage: true });
-    await page.locator('#preset').selectOption('kepler');
+    await selectPreset('kepler');
     await page.getByRole('button', { name: /Trace 100 binary periods/ }).click();
     await page.waitForFunction(() => !orbitLab.tracing && orbitLab.simulation.t / CR3BP.TAU >= 100 - 1e-8, { timeout: 60000 });
     assert.equal(await page.evaluate(() => orbitLab.playing), false);

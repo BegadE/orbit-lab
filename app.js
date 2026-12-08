@@ -20,7 +20,38 @@
     $('theme-icon').textContent = dark ? '☀' : '☾';
   }
   readPalette();
-  let config = { ...M.PRESETS.p }, presetKey = 'p';
+  const presets = {
+    ...M.PRESETS,
+    p_ejection: { name: 'P-type · ejection', kind: 'P', mu: 0.25, radius: 3, speed: 0.8, phase: 0 },
+    p_collision: { name: 'P-type · collision', kind: 'P', mu: 0.25, radius: 2, speed: 0.8, phase: 0 },
+    p_companion: { name: 'P-type · orbiting another star', kind: 'P', mu: 0.25, radius: 1.05, speed: 0, phase: 0 },
+    s_ejection: { name: 'S-type · ejection', kind: 'S', mu: 0.25, radius: 0.45, speed: 1.2, phase: 0 },
+    s_collision: { name: 'S-type · collision', kind: 'S', mu: 0.25, radius: 0.25, speed: 1.2, phase: 0 },
+    s_resonance: { name: 'S-type · resonance', kind: 'S', mu: 0.25, radius: 0.45, speed: 0.9, phase: 0 },
+    s_companion: { name: 'S-type · orbiting another star', kind: 'S', mu: 0.25, radius: 0.8, speed: 0.5, phase: 0 }
+  };
+  const scenarioGroups = {
+    P: ['p', 'kepler', 'p_ejection', 'p_collision', 'p_companion'],
+    S: ['s', 'gamma', 's_ejection', 's_collision', 's_resonance', 's_companion']
+  };
+  const scenarioLabels = {
+    p: 'P-type of unequal stars', kepler: 'Kepler-16', p_ejection: 'Ejection',
+    p_collision: 'Collision', p_companion: 'Orbiting another star',
+    s: 'S-type of unequal stars', gamma: 'γ Cephei', s_ejection: 'Ejection',
+    s_collision: 'Collision', s_resonance: 'Resonance', s_companion: 'Orbiting another star'
+  };
+  const scenarioHints = {
+    p_ejection: 'Watch the planet leave the stellar neighbourhoods.',
+    s_ejection: 'Watch the planet leave the stellar neighbourhoods.',
+    p_collision: 'A close approach stops the run at the numerical cutoff, rather than a physical stellar surface.',
+    s_collision: 'A close approach stops the run at the numerical cutoff, rather than a physical stellar surface.',
+    p_companion: 'This launch starts near star B. Follow the motion around the companion.',
+    s_companion: 'This launch starts near star B. Follow the motion around the companion.',
+    s_resonance: 'At these settings, the planet reaches a close approach to star B after about 16.5 binary periods; an exact resonance has not been established.'
+  };
+  const presetPlayback = { p: 0.2, s: 0.2, kepler: 0.3, gamma: 0.05 };
+  const lastPreset = { P: 'p', S: 's' };
+  let config = { ...presets.p }, presetKey = 'p';
   let sim, points, playing = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let batchTarget = null, playbackTarget = 0, lastFrame = 0, lastUI = 0;
   let hillCache = null, lastDraw = 0, extent = 4, pendingReset = null;
@@ -40,7 +71,7 @@
   }
   function radiusLimits() { return config.kind === 'P' ? [1.05, 8, 0.01] : [0.03, 0.8, 0.001]; }
   function syncControls() {
-    $('preset').value = presetKey;
+    syncScenarioTabs();
     $('type-p').setAttribute('aria-pressed', config.kind === 'P');
     $('type-s').setAttribute('aria-pressed', config.kind === 'S');
     $('mu').value = config.mu;
@@ -65,7 +96,30 @@
       : presetKey === 'gamma'
         ? `γ Cephei-like: published masses and ${LabMath.inline('a_p/a_b')}. Binary separation 20.07 AU; all eccentricities set to zero.`
         : `Normalized units: binary separation ${LabMath.inline('a_b=1')}, total stellar mass ${LabMath.inline('M_A+M_B=1')}. The planet has zero mass.`;
+    if (scenarioHints[presetKey]) $('preset-note').innerHTML = scenarioHints[presetKey] + ' ' + $('preset-note').innerHTML;
     $('playback-label').textContent = `${Math.pow(10, +$('playback').value).toFixed(2)} periods/s`;
+  }
+  function syncScenarioTabs() {
+    const group = presetKey === 'custom' ? 'custom' : config.kind;
+    for (const button of document.querySelectorAll('[data-scenario-group]')) {
+      const active = button.dataset.scenarioGroup === group;
+      button.setAttribute('aria-selected', String(active)); button.tabIndex = active ? 0 : -1;
+    }
+    $('scenario-panel').setAttribute('aria-labelledby', 'group-' + group.toLowerCase());
+    $('custom-orbit-field').hidden = group !== 'custom';
+    $('custom-scenario-hint').hidden = group !== 'custom';
+    const options = $('scenario-options'); options.hidden = group === 'custom';
+    if (options.dataset.group !== group) {
+      options.dataset.group = group;
+      options.innerHTML = (scenarioGroups[group] || []).map(key =>
+        `<button type="button" id="scenario-${key}" role="tab" aria-controls="scenario-values" data-preset="${key}">${scenarioLabels[key]}</button>`).join('');
+      options.setAttribute('aria-label', `${group}-type scenarios`);
+    }
+    for (const button of options.querySelectorAll('[data-preset]')) {
+      const active = button.dataset.preset === presetKey;
+      button.setAttribute('aria-selected', String(active)); button.tabIndex = active ? 0 : -1;
+    }
+    $('scenario-values').setAttribute('aria-labelledby', group === 'custom' ? 'group-custom' : 'scenario-' + presetKey);
   }
   function reset() {
     if (pendingReset) { clearTimeout(pendingReset); pendingReset = null; }
@@ -82,10 +136,10 @@
     updateUI();
   }
   function applyPreset(key) {
-    if (!M.PRESETS[key]) { presetKey = 'custom'; return; }
-    presetKey = key; config = { ...M.PRESETS[key] };
-    const playbackSpeed = { kepler: 0.3, gamma: 0.05 }[key];
-    if (playbackSpeed !== undefined) $('playback').value = Math.log10(playbackSpeed);
+    if (key === 'custom') { changeConfig({}, true); return; }
+    if (!presets[key]) return;
+    presetKey = key; config = { ...presets[key] }; lastPreset[config.kind] = key;
+    $('playback').value = Math.log10(presetPlayback[key] ?? 0.3);
     $('frame').value = config.kind === 'P' ? 'inertial' : 'host';
     reset();
   }
@@ -442,7 +496,23 @@
     requestAnimationFrame(animate);
   }
 
-  $('preset').addEventListener('change', () => applyPreset($('preset').value));
+  document.querySelectorAll('[data-scenario-group]').forEach(button => button.addEventListener('click', () => {
+    const group = button.dataset.scenarioGroup;
+    applyPreset(group === 'custom' ? 'custom' : lastPreset[group]);
+  }));
+  $('scenario-options').addEventListener('click', event => {
+    const button = event.target.closest('[data-preset]');
+    if (button) applyPreset(button.dataset.preset);
+  });
+  // Roving tab stops, with arrow-key activation for both levels of tabs.
+  for (const id of ['scenario-groups', 'scenario-options']) $(id).addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+    const buttons = [...$(id).querySelectorAll('[role="tab"]')], index = buttons.indexOf(document.activeElement);
+    if (index < 0) return;
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1
+      : (index + (['ArrowLeft', 'ArrowUp'].includes(event.key) ? -1 : 1) + buttons.length) % buttons.length;
+    event.preventDefault(); buttons[next].click(); buttons[next].focus();
+  });
   $('theme-toggle').addEventListener('click', () => {
     const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = theme;
